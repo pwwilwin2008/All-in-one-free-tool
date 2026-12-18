@@ -35,7 +35,7 @@ The function stores only a keyed hash of the request IP, the date, and an action
 insert into public.app_admins(user_id) values ('YOUR_AUTH_USER_UUID');
 ```
 
-4. Open your deployed website and visit `https://YOUR-SITE/#admin`. Sign in with that account. Only UUIDs explicitly added to `app_admins` can see dashboard data. Do not share the admin credentials.
+4. Open your deployed website and visit `https://all-in-one-free-tool.wilwin2008pw.workers.dev/#admin`. Sign in with that account. Only UUIDs explicitly added to `app_admins` can see dashboard data. Do not share the admin credentials.
 
 ## 4. Host the website for free on Cloudflare Pages
 **Recommended Git deployment:**
