@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0D0D0D"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>All-in-One Free Tools – Free Online Tools for PDF, Images, QR Codes &amp; More</title>
+<meta name="application-name" content="All-in-One Free Tools">
+<meta name="description" content="Free online image converter, PDF tools, QR code and UPI QR generator, WhatsApp link maker and invoice maker. Convert JPG to PNG, HEIC to JPG, merge PDF. No sign-up.">
+<meta name="keywords" content="word to pdf, docx to pdf, docx to text, word to ppt, ppt to word, image to word, jpg to word, word to image, document scanner, scan to pdf, scan to jpg, jpg to ppt, ppt to pdf, pptx to text, make ppt online, image converter, jpg to png, png to jpg, heic to jpg, webp to png, image to pdf, merge pdf, split pdf, qr code generator, upi qr code generator, whatsapp link generator, invoice maker, image compressor, csv to json, unit converter, typing test, word counter, free online tools">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website"><meta property="og:site_name" content="All-in-One Free Tools"><meta property="og:title" content="All-in-One Free Tools – Free Online Tools"><meta property="og:description" content="Convert images, make PDFs, create UPI QR codes and WhatsApp links. Free, private, no sign-up.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"All-in-One Free Tools","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"description":"Free online image converter, PDF tools, QR code generator, UPI QR, WhatsApp link maker, invoice maker and more.","featureList":["Image converter","Image to PDF","Merge PDF","Split PDF","QR code generator","UPI QR code","WhatsApp link generator","Invoice maker","Image compressor","CSV to JSON","Unit converter"]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#0D0D0D;--card:#262626;--text:#F5F5F5;--mute:#A8A8A8;--accent:#D4FF3A;--at:#111111;--line:#3A3A3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D0D0D;--card:#262626;--text:#F5F5F5;--mute:#A8A8A8;--accent:#D4FF3A;--at:#111111;--line:#3A3A3A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0D0D0D;--card:#262626;--text:#F5F5F5;--mute:#A8A8A8;--accent:#D4FF3A;--at:#111111;--line:#3A3A3A;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:1.35rem;margin:6px 0 2px}
+.sub{color:var(--mute);margin:0 0 12px;font-size:.9rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{padding:8px 11px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;font-size:.85rem;cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--at);border-color:var(--accent);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:1.1rem;margin:0 0 4px}
+label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:1rem;font-family:inherit}
+textarea{min-height:90px;resize:vertical}
+.go,.sec{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;border:1px solid var(--accent)}
+.go{width:100%;background:var(--accent);color:var(--at)}
+.sec{background:var(--card);color:var(--text);border-color:var(--line);font-weight:500;margin-right:6px}
+.out{margin-top:14px}
+.out img{max-width:100%;background:#fff;padding:6px;border-radius:10px;border:1px solid var(--line)}
+.box{word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.9rem}
+.msg{color:var(--mute);font-size:.85rem;margin-top:8px}
+.err{color:#ff7b7b;font-size:.9rem;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.stats b{display:block;font-size:1.2rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+.wrap{overflow-x:auto}
+.hide{display:none}
+#adm{display:none}
+body.adm main>*:not(#adm){display:none}
+body.adm #adm{display:block}
+#adm td,#adm th{font-size:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.chips button{padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;font-size:.85rem;cursor:pointer}
+.drop{display:block;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:22px 12px;cursor:pointer;background:var(--bg);margin:6px 0 4px}
+input[type=radio]{width:auto;margin-right:10px;accent-color:var(--accent)}
+.radios label{display:flex;align-items:center;font-size:1rem;color:var(--text);margin:8px 0}
+a{color:var(--accent)}
+.hero h1 span{color:var(--accent)}
+#srch{margin:4px 0 10px;padding:13px 14px;border-radius:12px;font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.tool{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;color:var(--text);font:inherit;min-height:104px}
+.tool:hover,.tool:focus{border-color:var(--accent)}
+.tool i{font-style:normal;font-size:1.6rem;display:block}
+.tool b{display:block;margin-top:4px}
+.tool span{color:var(--mute);font-size:.82rem}
+.hero{text-align:center;padding:28px 4px 20px}
+.badge{display:inline-block;background:var(--card);border:1px solid var(--line);color:var(--accent);font-size:.8rem;font-weight:600;padding:4px 12px;border-radius:999px}
+.hero h1{font-size:2rem;line-height:1.15;margin:14px 0 10px;letter-spacing:-.02em}
+.lead{color:var(--mute);font-size:1.05rem;max-width:520px;margin:0 auto 18px}
+.cta{display:inline-block;padding:12px 22px;border-radius:999px;background:var(--accent);color:var(--at);font-weight:600;border:1px solid var(--accent);cursor:pointer;font-size:1rem;margin:4px}
+.cta.ghost{background:transparent;color:var(--accent)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0 8px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.feat b{display:block;margin-bottom:2px}
+.feat span{color:var(--mute);font-size:.9rem}
+.sech{font-size:1.25rem;margin:28px 0 10px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0;color:var(--mute);font-size:.92rem}
+.plans{display:grid;gap:10px;margin-top:10px}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.plan.pop{border-color:var(--accent);border-width:2px}
+.plan h3{margin:0;font-size:1.05rem}
+.price{font-size:1.5rem;font-weight:700;margin:2px 0 6px}
+.price small{font-size:.8rem;color:var(--mute);font-weight:400}
+.plan ul{margin:6px 0 0;padding-left:18px;font-size:.9rem}
+.inst{display:none;width:100%;margin-bottom:10px;padding:10px;border:1px solid var(--accent);background:var(--card);color:var(--text);border-radius:10px;font-size:.95rem;cursor:pointer}
+.fact{font-size:1.1rem;padding:8px 0}
+footer{color:var(--mute);font-size:.8rem;text-align:center;margin-top:20px}
+@media print{body *{visibility:hidden}#invOut,#invOut *{visibility:visible}#invOut{position:absolute;left:0;top:0;width:100%}}
+</style>
+</head>
+<body>
+<main>
+<section id="adm"><div class="card"><h2 id="aT">Admin</h2>
+<div id="aForm"><div class="sub">Administrator sign-in. Create the admin account in Supabase first.</div><label>Admin email</label><input id="aE" type="email" autocomplete="username"><label>Password</label><input id="aW" type="password" autocomplete="current-password"><button class="go" id="aGo">Sign in</button><div class="msg" id="aM"></div></div>
+<div id="aDash" class="hide"><div class="stats"><div><b id="sL">0</b>Waitlist sign-ups</div><div><b id="sV">0</b>Tool opens logged</div></div>
+<h2 class="sech">Most used tools</h2><div class="wrap"><table><thead><tr><th>Tool</th><th>Opens</th></tr></thead><tbody id="tU"></tbody></table></div>
+<h2 class="sech">Waitlist</h2><div class="wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Plan</th><th>Date</th></tr></thead><tbody id="tL"></tbody></table></div><div class="msg" id="aN"></div>
+<button class="sec" id="aX">Sign out</button></div></div></section>
+
+<header class="hero"><span class="badge">100% free to start · No sign-up</span>
+<h1>Free online file converter, PDF &amp; QR tools, <span>all in one place</span></h1>
+<p class="lead">Convert and compress files, make PDFs, QR codes, invoices and more. Fast, private and works right in your browser.</p>
+<button class="cta" id="hT">Use free tools</button><button class="cta ghost" id="hP">See plans</button></header>
+<div class="feat"><div><b>Private by design</b><span>Your files and text stay on your device. Nothing is uploaded.</span></div><div><b>Made for India</b><span>UPI QR, GST invoices and WhatsApp links built in.</span></div><div><b>Install like an app</b><span>Add it to your home screen and use it anytime.</span></div></div>
+<h2 class="sech">How it works</h2>
+<div class="feat"><div><b>1. Pick a tool</b><span>Choose from the menu below.</span></div><div><b>2. Fill in details</b><span>Type a number, a UPI ID or your items.</span></div><div><b>3. Get the result</b><span>Copy, save or print it in seconds.</span></div></div>
+<h2 class="sech" id="tools">Try the tools</h2>
+<button class="inst" id="inst">📲 Install this app on your phone</button>
+<div id="home"><div class="msg" id="meter"></div><input id="srch" type="search" placeholder="Search tools: PDF, QR, invoice..."><div class="tabs" id="cats"></div><div class="grid" id="grid"></div><div class="msg hide" id="none">No tools found. Try another word.</div></div>
+<button class="sec" id="back" style="display:none;margin:0 0 10px">← All tools</button>
+
+<section class="card hide" id="wa"><h2>WhatsApp link maker</h2><div class="sub">Open a chat without saving the number.</div>
+<label>Phone with country code</label><input id="waN" inputmode="numeric" placeholder="919876543210">
+<label>Message (optional)</label><textarea id="waM"></textarea>
+<button class="go" id="waGo">Create link</button>
+<div class="out hide" id="waO"><div class="box" id="waL"></div><a id="waA" target="_blank" rel="noopener"><button class="sec">Open chat</button></a><button class="sec" id="waC">Copy</button><div class="msg" id="waI"></div></div><div class="err" id="waE"></div></section>
+
+<section class="card hide" id="upi"><h2>UPI payment QR</h2>
+<label>UPI ID</label><input id="uI" placeholder="name@bank" autocapitalize="off">
+<label>Payee name</label><input id="uN">
+<label>Amount (optional)</label><input id="uA" inputmode="decimal">
+<label>Note (optional)</label><input id="uT">
+<button class="go" id="uGo">Create UPI QR</button>
+<div class="out hide" id="uO"><img id="uP" alt="UPI QR"><div class="msg">Press and hold to save.</div></div><div class="err" id="uE"></div></section>
+
+<section class="card hide" id="qr"><h2>QR code maker</h2>
+<label>Text or link</label><textarea id="qT" placeholder="https://example.com"></textarea>
+<button class="go" id="qGo">Create QR</button>
+<div class="out hide" id="qO"><img id="qP" alt="QR"><div class="msg">Press and hold to save.</div></div><div class="err" id="qE"></div></section>
+
+<section class="card hide" id="inv"><h2>Invoice / bill maker</h2>
+<label>Shop name</label><input id="iS">
+<label>Customer name</label><input id="iC">
+<label>Items, one per line: name, qty, price</label><textarea id="iL" placeholder="Notebook, 2, 50&#10;Pen, 5, 10"></textarea>
+<label>GST % (0 if none)</label><input id="iG" inputmode="decimal" value="0">
+<button class="go" id="iGo">Create bill</button>
+<div class="out hide" id="invOut"><div id="iB"></div><button class="sec" id="iP">Print / Save as PDF</button><div class="msg">Print works best once the site is on your own host. Or take a screenshot.</div></div><div class="err" id="iE"></div></section>
+
+<section class="card hide" id="img"><h2>Image compressor</h2>
+<label>Choose a photo</label><input id="mF" type="file" accept="image/*">
+<label>Quality: <span id="mQv">70</span>%</label><input id="mQ" type="range" min="20" max="95" value="70">
+<label>Max width (pixels)</label><input id="mW" inputmode="numeric" value="1280">
+<button class="go" id="mGo">Compress</button>
+<div class="out hide" id="mO"><img id="mP" alt="Compressed"><div class="msg" id="mI"></div><a id="mD" download="compressed.jpg"><button class="sec">Download</button></a></div><div class="err" id="mE"></div></section>
+
+<section class="card hide" id="wc"><h2>Word counter &amp; case converter</h2>
+<textarea id="tT" placeholder="Type or paste text"></textarea>
+<div class="stats"><div><b id="tW">0</b>Words</div><div><b id="tC">0</b>Characters</div><div><b id="tS">0</b>Sentences</div><div><b id="tR">0</b>Min to read</div></div>
+<button class="sec" data-c="u">UPPER</button><button class="sec" data-c="l">lower</button><button class="sec" data-c="t">Title Case</button><button class="sec" data-c="s">Sentence case</button></section>
+
+<section class="card hide" id="ty"><h2>Typing speed test</h2><div class="sub">Type the sentence below. The timer starts when you type.</div>
+<div class="box" id="yS"></div><textarea id="yI" placeholder="Start typing here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
+<div class="stats"><div><b id="yW">0</b>WPM</div><div><b id="yA">0</b>% accuracy</div></div>
+<button class="sec" id="yR">New sentence</button></section>
+
+<section class="card hide" id="sp"><h2>Expense splitter</h2>
+<label>Who paid how much? One per line: name, amount</label><textarea id="sI" placeholder="Asha, 1200&#10;Ravi, 300&#10;Meena, 0"></textarea>
+<button class="go" id="sGo">Split equally</button><div class="out hide" id="sO"></div><div class="err" id="sE"></div></section>
+
+<section class="card hide" id="fa"><h2>Fact of the day</h2><div class="fact" id="fT"></div><button class="sec" id="fN">Another fact</button></section>
+
+<section class="card hide" id="scan"><h2>Document scanner</h2><div class="sub">Scan pages with your camera or pick photos, then save as PDF, images or PPT.</div>
+<input id="snC" type="file" accept="image/*" capture="environment" hidden><input id="snG" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple hidden>
+<label class="cta" for="snC" style="display:inline-block;margin:4px 4px 4px 0">Scan with camera</label><label class="cta ghost" for="snG" style="display:inline-block;margin:4px 0">Add from gallery</label>
+<div class="msg" id="snN">No pages yet</div><div class="grid" id="snP"></div>
+<label>Look</label><select id="snF"><option value="o">Original</option><option value="e">Enhanced (brighter text)</option><option value="g">Grayscale</option><option value="b">Black and white (documents)</option></select>
+<label>Save as</label><select id="snT"><option value="pdf">PDF</option><option value="pptx">PPTX (PowerPoint)</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF</option></select>
+<button class="go" id="snGo">Save scan</button><div class="out hide" id="snO"></div><div class="err" id="snE"></div></section>
+<section class="card hide" id="wd"><h2>Word converter</h2><div class="sub">Convert Word, PowerPoint, text and images to each other, both ways.</div>
+<label class="drop" id="wDrop"><input id="wF" type="file" multiple accept=".docx,.pptx,.txt,.md,.html,.htm,image/*,.heic,.heif,.tif,.tiff" hidden><span class="cta" style="pointer-events:none">Select files</span><div class="msg" id="wN">or drag and drop here</div><div class="msg">From: Word (.docx), PowerPoint (.pptx), TXT, HTML, images</div></label>
+<label>Convert to</label><select id="wT"><option value="docx">Word (.docx)</option><option value="pdf">PDF</option><option value="pptx">PowerPoint (.pptx)</option><option value="txt">Text (.txt)</option><option value="html">HTML</option><option value="pics">Pictures inside the file</option></select>
+<div class="msg">Text and pictures are converted. Layout, fonts and tables are not kept. Images go into Word as pictures, not editable text, because there is no OCR. Old .doc and .ppt files and PDF files cannot be opened here. English text works best in PDF.</div>
+<button class="go" id="wGo">Convert</button><div class="out hide" id="wO"></div><div class="err" id="wE"></div></section>
+<section class="card hide" id="ppt"><h2>Make PPT</h2><div class="sub">Turn images or text into a PowerPoint (.pptx).</div>
+<label>Images, one per slide (optional)</label><input id="ppF" type="file" accept="image/*,.heic,.heif,.tif,.tiff" multiple>
+<label>Text slides (optional). First line is the title. A blank line starts a new slide.</label><textarea id="ppT" style="min-height:140px" placeholder="My title&#10;First point&#10;Second point&#10;&#10;Next slide&#10;Another point"></textarea>
+<button class="go" id="ppGo">Create PPT</button><div class="out hide" id="ppO"></div><div class="err" id="ppE"></div></section>
+<section class="card hide" id="pptx2"><h2>PPT converter</h2><div class="sub">Open a .pptx and save its text or pictures. Layout and fonts are not kept.</div>
+<label>Choose a .pptx file</label><input id="ptF" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+<label>Convert to</label><select id="ptT"><option value="pdf">PDF (text and pictures)</option><option value="txt">Text (.txt)</option><option value="img">Pictures from the slides</option></select>
+<button class="go" id="ptGo">Convert</button><div class="out hide" id="ptO"></div><div class="err" id="ptE"></div></section>
+<section class="card hide" id="conv"><h2>Image converter</h2><div class="sub">Convert any image to any format. Your files stay on your device.</div>
+<label class="drop" id="cDrop"><input id="cF" type="file" multiple accept="image/*,.heic,.heif,.tif,.tiff,.svg,.bmp,.gif,.webp" hidden><span class="cta" style="pointer-events:none">Select images</span><div class="msg" id="cN">or drag and drop here</div><div class="msg">From: JPG, PNG, GIF, BMP, TIFF, WEBP, HEIC, SVG</div></label>
+<label>Select new format</label><select id="cT"><option value="jpg">JPG</option><option value="png" selected>PNG</option><option value="pdf">PDF</option><option value="gif">GIF</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="webp">WEBP</option><option value="svg">SVG</option></select>
+<div class="msg" id="cH"></div>
+<div id="cQw"><label>Quality: <span id="cQv">85</span>%</label><input id="cQ" type="range" min="30" max="100" value="85"></div>
+<label>Image resolution</label>
+<div class="radios"><label><input type="radio" name="cR" value="n" checked> No change</label><label><input type="radio" name="cR" value="p"> Change by pixels</label><label><input type="radio" name="cR" value="c"> Change by %</label></div>
+<div id="cRp" class="hide"><input id="cW" inputmode="numeric" placeholder="Width (px)"><input id="cHh" inputmode="numeric" placeholder="Height (px), optional" style="margin-top:6px"></div>
+<div id="cRc" class="hide"><input id="cPc" inputmode="numeric" placeholder="Percent, e.g. 50"></div>
+<button class="go" id="cGo">Convert images</button>
+<div class="out hide" id="cO"></div><div class="err" id="cE"></div></section>
+<section class="card hide" id="split"><h2>Split PDF</h2><div class="sub">Keep only the pages you want.</div>
+<label>Choose a PDF</label><input id="vF" type="file" accept="application/pdf">
+<label>Pages to keep, like 1-3,5</label><input id="vR" placeholder="1-3,5">
+<button class="go" id="vGo">Extract pages</button>
+<div class="out hide" id="vO"><a id="vD"><button class="go">Download PDF</button></a><div class="msg" id="vI"></div></div><div class="err" id="vE"></div></section>
+<section class="card hide" id="csv"><h2>CSV ⇄ JSON</h2><div class="sub">Paste your data, then pick a direction.</div>
+<label>Input</label><textarea id="kT" style="min-height:130px"></textarea>
+<button class="sec" id="kJ">CSV → JSON</button><button class="sec" id="kC">JSON → CSV</button>
+<label>Result</label><textarea id="kO" readonly style="min-height:130px"></textarea><div class="err" id="kE"></div></section>
+<section class="card hide" id="unit"><h2>Unit converter</h2>
+<label>Type</label><select id="nK"></select>
+<label>Value</label><input id="nV" inputmode="decimal" value="1">
+<label>From</label><select id="nF"></select><label>To</label><select id="nT"></select>
+<div class="box" id="nR" style="margin-top:14px;font-size:1.1rem"></div></section>
+<section class="card hide" id="img2pdf"><h2>Image to PDF</h2><div class="sub">Turn photos or scans into one PDF, one image per page.</div>
+<label>Choose images, in the order you want</label><input id="pF" type="file" accept="image/*" multiple>
+<button class="go" id="pGo">Create PDF</button>
+<div class="out hide" id="pO"><a id="pD"><button class="go">Download PDF</button></a><div class="msg" id="pI"></div></div><div class="err" id="pE"></div></section>
+<section class="card hide" id="txt2pdf"><h2>Text to PDF</h2><div class="sub">English text works best. Indian-language text is not supported yet.</div>
+<label>Title (optional)</label><input id="xN">
+<label>Your text</label><textarea id="xT" style="min-height:160px"></textarea>
+<button class="go" id="xGo">Create PDF</button>
+<div class="out hide" id="xO"><a id="xD"><button class="go">Download PDF</button></a><div class="msg" id="xI"></div></div><div class="err" id="xE"></div></section>
+<section class="card hide" id="merge"><h2>Merge PDFs</h2><div class="sub">Join two or more PDF files into one. Files are joined in the order you pick them.</div>
+<label>Choose PDF files</label><input id="gF" type="file" accept="application/pdf" multiple>
+<button class="go" id="gGo">Merge</button>
+<div class="out hide" id="gO"><a id="gD"><button class="go">Download merged PDF</button></a><div class="msg" id="gI"></div></div><div class="err" id="gE"></div></section>
+<section class="card hide" id="pl"><h2>Plans</h2><div class="sub">Start free. Upgrade only if you need more.</div>
+<div class="plans">
+<div class="plan"><h3>Free</h3><div class="price">₹0 <small>forever</small></div><ul><li>All tools on this page</li><li>5 file actions a day (convert, PDF, invoice)</li><li>QR, text and unit tools: no limit</li><li>No sign-up</li></ul><button class="sec" data-p="free">Use free</button></div>
+<div class="plan"><h3>Plus</h3><div class="price">₹49 <small>/month</small></div><ul><li>No ads</li><li>No daily file limit</li><li>Invoice with your shop logo</li></ul><button class="go" data-p="plus">Upgrade to Plus</button></div>
+<div class="plan pop"><h3>Pro (popular)</h3><div class="price">₹149 <small>/month</small></div><ul><li>Everything in Plus</li><li>Saved invoices and customers</li><li>Bulk QR codes</li></ul><button class="go" data-p="pro">Upgrade to Pro</button></div>
+<div class="plan"><h3>Business</h3><div class="price">₹499 <small>/month</small></div><ul><li>Everything in Pro</li><li>Team access, 5 users</li><li>GST reports and priority support</li></ul><button class="go" data-p="biz">Upgrade to Business</button></div>
+</div><div class="msg" id="plM"></div>
+<div class="card hide" id="lead" style="margin-top:12px"><h2>Join the waitlist</h2><div class="sub" id="leadP"></div>
+<label>Name</label><input id="lN" autocomplete="name"><label>Email</label><input id="lE" type="email" autocomplete="email"><label>Phone</label><input id="lPh" type="tel" autocomplete="tel">
+<button class="go" id="lGo">Join waitlist</button><div class="msg" id="lM">We use your details only to tell you when paid plans open.</div></div>
+</section>
+<h2 class="sech">Popular searches</h2>
+<div class="chips"><button data-go="conv" data-fmt="png">JPG to PNG</button><button data-go="conv" data-fmt="jpg">PNG to JPG</button><button data-go="conv" data-fmt="jpg">HEIC to JPG</button><button data-go="conv" data-fmt="png">WebP to PNG</button><button data-go="img2pdf">Image to PDF</button><button data-go="merge">Merge PDF</button><button data-go="split">Split PDF</button><button data-go="upi">UPI QR code</button><button data-go="qr">QR code generator</button><button data-go="wa">WhatsApp link</button><button data-go="inv">Invoice maker</button><button data-go="img">Compress image</button><button data-go="csv">CSV to JSON</button><button data-go="unit">Unit converter</button><button data-go="ty">Typing test</button><button data-go="wc">Word counter</button></div>
+<p class="sub">Convert JPG to PNG, HEIC to JPG, WebP to PNG and more with our free online image converter. Merge or split PDF files, make a UPI QR code, create a WhatsApp link without saving a number, or build a simple GST invoice. Everything is free and runs in your browser.</p>
+<h2 class="sech">Questions</h2>
+<details><summary>Is it really free?</summary><p>Yes. The Free plan includes every tool, with 5 file actions a day. Paid plans remove the daily limit.</p></details>
+<details><summary>Is my data safe?</summary><p>The tools run in your browser. Your text, photos and bill details are not sent to a server or stored.</p></details>
+<details><summary>Can I install it on my phone?</summary><p>Yes, once the site is hosted on its own address. On Android tap Install, on iPhone use Share, then Add to Home Screen.</p></details>
+<details><summary>When do paid plans start?</summary><p>Paid plans are not open yet. They are planned for people who want no ads and extra features.</p></details>
+<footer>Test QR codes before printing or sharing. Simple usage counts are recorded; your files are never uploaded.</footer>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var tools=[['wd','📝','Word converter','Word, PPT, PDF, text, images','Convert'],['scan','📷','Document scanner','Scan to PDF, images or PPT','Scan'],['ppt','📽️','Make PPT','Images or text to PowerPoint','PPT'],['pptx2','📑','PPT converter','PPTX to PDF, text or pictures','PPT'],['conv','🔄','Image converter','Any format to any format','Convert'],['split','✂️','Split PDF','Keep only the pages you want','PDF'],['csv','📊','CSV ⇄ JSON','Convert data formats','Convert'],['unit','📏','Unit converter','Length, weight, area, data','Convert'],['img2pdf','📄','Image to PDF','Photos into one PDF','PDF'],['txt2pdf','📝','Text to PDF','Turn text into a PDF','PDF'],['merge','🔗','Merge PDFs','Join PDF files','PDF'],['wa','💬','WhatsApp link','Chat without saving a number','Everyday'],['upi','₹','UPI QR','Get paid with a QR','Everyday'],['qr','▦','QR code','Link or text to QR','Everyday'],['inv','🧾','Invoice maker','Simple bills for shops','Business'],['sp','👥','Split bills','Share costs fairly','Everyday'],['img','🖼️','Image compressor','Make photos smaller','Image'],['wc','🔤','Text tools','Count words, change case','Text'],['ty','⌨️','Typing test','Check your speed','Fun'],['fa','💡','Fact of the day','Learn something new','Fun'],['pl','⭐','Plans','Free and paid options','More']];
+var cats=['All','Scan','PPT','Convert','PDF','Everyday','Business','Image','Text','Fun','More'],cat='All';
+function render(){var q=$('srch').value.toLowerCase().trim(),g=$('grid'),n=0;g.innerHTML='';tools.forEach(function(t){if((cat==='All'||t[4]===cat)&&(t[2]+' '+t[3]+' '+t[4]).toLowerCase().indexOf(q)>-1){n++;var b=document.createElement('button');b.className='tool';b.innerHTML='<i>'+t[1]+'</i><b>'+t[2]+'</b><span>'+t[3]+'</span>';b.onclick=function(){show(t[0])};g.appendChild(b)}});$('none').classList.toggle('hide',n>0)}
+cats.forEach(function(c){var b=document.createElement('button');b.textContent=c;if(c==='All')b.className='on';b.onclick=function(){cat=c;[].forEach.call($('cats').children,function(x){x.classList.toggle('on',x===b)});render()};$('cats').appendChild(b)});
+function show(id){track('open:'+id);$('home').classList.add('hide');$('back').style.display='block';tools.forEach(function(t){$(t[0]).classList.toggle('hide',t[0]!==id)});if(id==='ty'&&!$('yS').textContent)newSentence();$('tools').scrollIntoView({behavior:'smooth'})}
+function home(){$('home').classList.remove('hide');$('back').style.display='none';tools.forEach(function(t){$(t[0]).classList.add('hide')})}
+$('back').onclick=home;$('srch').oninput=render;render();home();
+function qrUrl(s){var q=qrcode(0,'M');q.addData(s);q.make();return q.createDataURL(6,4)}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* WhatsApp */
+$('waGo').onclick=function(){var n=$('waN').value.replace(/\D/g,''),m=$('waM').value.trim();$('waE').textContent='';
+if(n.length<8||n.length>15){$('waE').textContent='Enter the full number with country code, digits only.';$('waO').classList.add('hide');return}
+var u='https://wa.me/'+n+(m?'?text='+encodeURIComponent(m):'');$('waL').textContent=u;$('waA').href=u;$('waO').classList.remove('hide')};
+$('waC').onclick=function(){try{navigator.clipboard.writeText($('waL').textContent).then(function(){$('waI').textContent='Copied!'},function(){$('waI').textContent='Press and hold the link to copy.'})}catch(e){$('waI').textContent='Press and hold the link to copy.'}};
+/* UPI */
+$('uGo').onclick=function(){var id=$('uI').value.trim(),nm=$('uN').value.trim(),am=$('uA').value.trim(),nt=$('uT').value.trim();$('uE').textContent='';
+if(!/^[\w.\-]{2,}@[\w.\-]{2,}$/.test(id)){$('uE').textContent='Enter a valid UPI ID like name@bank.';$('uO').classList.add('hide');return}
+if(am&&!(parseFloat(am)>0)){$('uE').textContent='Amount must be above 0.';return}
+var s='upi://pay?pa='+encodeURIComponent(id)+'&pn='+encodeURIComponent(nm||id)+'&cu=INR';
+if(am)s+='&am='+parseFloat(am).toFixed(2);if(nt)s+='&tn='+encodeURIComponent(nt);
+try{$('uP').src=qrUrl(s);$('uO').classList.remove('hide')}catch(e){$('uE').textContent='Could not create QR.'}};
+/* QR */
+$('qGo').onclick=function(){var t=$('qT').value.trim();$('qE').textContent='';
+if(!t){$('qE').textContent='Enter some text or a link.';$('qO').classList.add('hide');return}
+try{$('qP').src=qrUrl(t);$('qO').classList.remove('hide')}catch(e){$('qE').textContent='Text is too long for a QR code.'}};
+/* Invoice */
+$('iGo').onclick=function(){$('iE').textContent='';var rows=[],tot=0;
+$('iL').value.split('\n').forEach(function(l){var p=l.split(',');if(p.length<3)return;var q=parseFloat(p[p.length-2]),r=parseFloat(p[p.length-1]),n=p.slice(0,p.length-2).join(',').trim();if(n&&q>0&&r>=0){rows.push([n,q,r,q*r]);tot+=q*r}});
+if(!rows.length){$('iE').textContent='Add items like: Pen, 5, 10';$('invOut').classList.add('hide');return}
+var g=parseFloat($('iG').value)||0,gst=tot*g/100,d=new Date().toLocaleDateString('en-IN');
+var h='<h2>'+esc($('iS').value||'Bill')+'</h2><div class="sub">Date: '+d+(($('iC').value)?' | Customer: '+esc($('iC').value):'')+'</div><div class="wrap"><table><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>';
+rows.forEach(function(r){h+='<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2].toFixed(2)+'</td><td>'+r[3].toFixed(2)+'</td></tr>'});
+h+='</table></div><p>Subtotal: ₹'+tot.toFixed(2)+(g?'<br>GST ('+g+'%): ₹'+gst.toFixed(2):'')+'<br><b>Total: ₹'+(tot+gst).toFixed(2)+'</b></p>';
+$('iB').innerHTML=h;$('invOut').classList.remove('hide')};
+$('iP').onclick=function(){try{window.print()}catch(e){}};
+/* Image */
+$('mQ').oninput=function(){$('mQv').textContent=this.value};
+$('mGo').onclick=function(){var f=$('mF').files[0];$('mE').textContent='';if(!f){$('mE').textContent='Choose a photo first.';return}
+var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var mw=parseInt($('mW').value)||1280,s=Math.min(1,mw/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+c.toBlob(function(b){if(!b){$('mE').textContent='Could not compress this image.';return}var o=URL.createObjectURL(b);$('mP').src=o;$('mD').href=o;$('mI').textContent=(f.size/1024).toFixed(0)+' KB → '+(b.size/1024).toFixed(0)+' KB';$('mO').classList.remove('hide')},'image/jpeg',$('mQ').value/100)};
+im.onerror=function(){$('mE').textContent='This file could not be read as an image.'};im.src=u};
+/* Text */
+function stats(){var t=$('tT').value,w=(t.trim().match(/\S+/g)||[]).length;$('tW').textContent=w;$('tC').textContent=t.length;$('tS').textContent=(t.match(/[^.!?]+[.!?]+/g)||[]).length;$('tR').textContent=Math.max(w?1:0,Math.round(w/200))}
+$('tT').oninput=stats;
+[].forEach.call(document.querySelectorAll('#wc [data-c]'),function(b){b.onclick=function(){var t=$('tT').value,c=b.dataset.c;
+$('tT').value=c==='u'?t.toUpperCase():c==='l'?t.toLowerCase():c==='t'?t.toLowerCase().replace(/(^|\s)\S/g,function(m){return m.toUpperCase()}):t.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g,function(m,a,b2){return a+b2.toUpperCase()});stats()}});
+/* Typing */
+var sents=['The quick brown fox jumps over the lazy dog near the river bank.','Practice every day and your typing speed will improve faster than you think.','A small step taken each morning can change the way the whole year goes.','Good tools save time, and saved time can be spent on things that matter.'];
+var start=0,tgt='';
+function newSentence(){tgt=sents[Math.floor(Math.random()*sents.length)];$('yS').textContent=tgt;$('yI').value='';start=0;$('yW').textContent=0;$('yA').textContent=0}
+$('yR').onclick=newSentence;
+$('yI').oninput=function(){var v=this.value;if(!start&&v)start=Date.now();if(!start)return;var ok=0;for(var i=0;i<v.length;i++)if(v[i]===tgt[i])ok++;
+var m=(Date.now()-start)/60000;if(m>0)$('yW').textContent=Math.round(v.length/5/m);$('yA').textContent=v.length?Math.round(ok/v.length*100):0;if(v.length>=tgt.length)this.blur()};
+/* Split */
+$('sGo').onclick=function(){$('sE').textContent='';var p=[],tot=0;
+$('sI').value.split('\n').forEach(function(l){var a=l.split(',');if(a.length<2)return;var v=parseFloat(a[a.length-1]),n=a.slice(0,-1).join(',').trim();if(n&&v>=0){p.push({n:n,v:v});tot+=v}});
+if(p.length<2){$('sE').textContent='Add at least two people, like: Asha, 1200';$('sO').classList.add('hide');return}
+var avg=tot/p.length,d=[],c=[];p.forEach(function(x){var net=x.v-avg;if(net>0.005)c.push({n:x.n,v:net});else if(net<-0.005)d.push({n:x.n,v:-net})});
+var h='<p>Total ₹'+tot.toFixed(2)+', each share ₹'+avg.toFixed(2)+'</p>',i=0,j=0;
+if(!d.length)h+='<p>Everyone is settled.</p>';
+while(i<d.length&&j<c.length){var a=Math.min(d[i].v,c[j].v);h+='<div class="box" style="margin-top:6px">'+esc(d[i].n)+' pays '+esc(c[j].n)+' ₹'+a.toFixed(2)+'</div>';d[i].v-=a;c[j].v-=a;if(d[i].v<0.005)i++;if(c[j].v<0.005)j++}
+$('sO').innerHTML=h;$('sO').classList.remove('hide')};
+/* Facts */
+var facts=['Honey found in ancient Egyptian tombs was still safe to eat, because honey barely spoils.','Octopuses have three hearts.','Botanically, bananas are berries but strawberries are not.','A day on Venus is longer than a year on Venus.','Sharks existed before trees did.','Wombats produce cube-shaped droppings.','Lightning can be several times hotter than the surface of the Sun.','The Eiffel Tower can grow about 15 cm taller in summer because metal expands in heat.','The mathematician Brahmagupta wrote rules for using zero as a number in the 7th century.','Sound travels about four times faster in water than in air.','The shortest recorded war, between Britain and Zanzibar in 1896, lasted under an hour.','Adult humans have 206 bones, but babies are born with around 300.'];
+var fi=Math.floor(Date.now()/864e5)%facts.length;
+function showFact(){$('fT').textContent=facts[fi]}showFact();
+$('fN').onclick=function(){fi=(fi+1)%facts.length;showFact()};
+/* Plans: paste your Razorpay/Stripe payment links here */
+var PAY={plus:'',pro:'',biz:''};
+[].forEach.call(document.querySelectorAll('#pl [data-p]'),function(b){b.onclick=function(){var p=b.dataset.p;if(p==='free'){show('wa');return}
+if(PAY[p]){window.open(PAY[p],'_blank','noopener')}else{leadPlan=p;$('leadP').textContent='Plan: '+({plus:'Plus',pro:'Pro',biz:'Business'}[p]||p);$('lead').classList.remove('hide');$('lead').scrollIntoView({behavior:'smooth'})}}});
+$('hT').onclick=function(){$('tools').scrollIntoView({behavior:'smooth'})};
+$('hP').onclick=function(){show('pl');$('tools').scrollIntoView({behavior:'smooth'})};
+/* PDF tools */
+function pdfOut(b,n,p){var u=URL.createObjectURL(b),a=$(p+'D');a.href=u;a.download=n;$(p+'O').classList.remove('hide');$(p+'I').textContent=(b.size/1024).toFixed(0)+' KB ready. If the download does not start here, it will work once the site is on its own address.'}
+function readImg(f){return new Promise(function(ok,no){var im=new Image();im.onload=function(){ok(im)};im.onerror=function(){no(new Error('bad'))};im.src=URL.createObjectURL(f)})}
+$('pGo').onclick=async function(){$('pE').textContent='';var fs=$('pF').files;if(!fs.length){$('pE').textContent='Choose at least one image.';return}
+try{var d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=595,H=842,M=24;
+for(var i=0;i<fs.length;i++){var im=await readImg(fs[i]),c=document.createElement('canvas');c.width=im.width;c.height=im.height;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);var s=Math.min((W-2*M)/im.width,(H-2*M)/im.height),w=im.width*s,h=im.height*s;if(i)d.addPage();d.addImage(c.toDataURL('image/jpeg',.9),'JPEG',(W-w)/2,(H-h)/2,w,h)}
+pdfOut(d.output('blob'),'images.pdf','p')}catch(e){$('pE').textContent='Could not create the PDF. Try fewer or smaller images.'}};
+$('xGo').onclick=function(){$('xE').textContent='';var t=$('xT').value;if(!t.trim()){$('xE').textContent='Type or paste some text first.';return}
+try{var d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),y=56,ti=$('xN').value.trim();
+if(ti){d.setFontSize(18);d.text(ti,48,y);y+=30}
+d.setFontSize(12);d.splitTextToSize(t,500).forEach(function(l){if(y>790){d.addPage();y=56}d.text(l,48,y);y+=17});
+pdfOut(d.output('blob'),'document.pdf','x')}catch(e){$('xE').textContent='Could not create the PDF.'}};
+$('gGo').onclick=async function(){$('gE').textContent='';var fs=$('gF').files;if(fs.length<2){$('gE').textContent='Choose at least two PDF files.';return}
+try{var L=window.PDFLib,m=await L.PDFDocument.create();
+for(var i=0;i<fs.length;i++){var s=await L.PDFDocument.load(await fs[i].arrayBuffer(),{ignoreEncryption:true}),pg=await m.copyPages(s,s.getPageIndices());pg.forEach(function(p){m.addPage(p)})}
+var by=await m.save();pdfOut(new Blob([by],{type:'application/pdf'}),'merged.pdf','g')}catch(e){$('gE').textContent='One file could not be read. It may be locked or damaged.'}};
+/* Converters */
+var cFiles=[];
+function cSet(fs){cFiles=[].slice.call(fs);$('cN').textContent=cFiles.length?cFiles.length+' selected: '+cFiles.map(function(f){return f.name}).join(', '):'or drag and drop here'}
+$('cF').onchange=function(){cSet(this.files)};
+var dz=$('cDrop');['dragover','dragenter'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.style.borderColor='var(--accent)'})});
+['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.style.borderColor=''})});
+dz.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files.length)cSet(e.dataTransfer.files)});
+var cNotes={gif:'GIF has only 256 colours, so photos may look rough.',svg:'SVG will wrap your image. It is not a true vector trace.',tiff:'TIFF files can be large.',pdf:'All selected images go into one PDF.'};
+function cFmt(){var t=$('cT').value;$('cH').textContent=(cNotes[t]?cNotes[t]+' ':'')+'HEIC can be opened, but browsers cannot create HEIC files.';$('cQw').classList.toggle('hide',t!=='jpg'&&t!=='webp')}
+$('cT').onchange=cFmt;cFmt();
+[].forEach.call(document.querySelectorAll('input[name=cR]'),function(r){r.onchange=function(){var v=document.querySelector('input[name=cR]:checked').value;$('cRp').classList.toggle('hide',v!=='p');$('cRc').classList.toggle('hide',v!=='c')}});
+$('cQ').oninput=function(){$('cQv').textContent=this.value};
+var libs={};function loadLib(u){if(!libs[u])libs[u]=new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('lib'))};document.head.appendChild(s)});return libs[u]}
+async function cLoad(f){var n=f.name.toLowerCase();
+if(/\.(heic|heif)$/.test(n)||/hei[cf]/.test(f.type)){await loadLib('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');var b=await window.heic2any({blob:f,toType:'image/png'});if(Array.isArray(b))b=b[0];var im=await readImg(b);return{s:im,w:im.naturalWidth,h:im.naturalHeight}}
+if(/\.tiff?$/.test(n)||f.type==='image/tiff'){await loadLib('https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.js');var buf=await f.arrayBuffer(),ifds=window.UTIF.decode(buf),ifd=ifds[0];window.UTIF.decodeImage(buf,ifd,ifds);var c=document.createElement('canvas');c.width=ifd.width;c.height=ifd.height;var x=c.getContext('2d'),id=x.createImageData(ifd.width,ifd.height);id.data.set(window.UTIF.toRGBA8(ifd));x.putImageData(id,0,0);return{s:c,w:c.width,h:c.height}}
+var im2=await readImg(f);return{s:im2,w:im2.naturalWidth||1024,h:im2.naturalHeight||1024}}
+function cSize(w,h){var m=document.querySelector('input[name=cR]:checked').value;
+if(m==='p'){var pw=parseInt($('cW').value),ph=parseInt($('cHh').value);if(pw>0&&ph>0)return[pw,ph];if(pw>0)return[pw,Math.round(h*pw/w)];if(ph>0)return[Math.round(w*ph/h),ph]}
+if(m==='c'){var pc=parseFloat($('cPc').value);if(pc>0)return[Math.max(1,Math.round(w*pc/100)),Math.max(1,Math.round(h*pc/100))]}
+return[w,h]}
+function cCanvas(o,t){var sz=cSize(o.w,o.h),W=sz[0],H=sz[1],lim=Math.sqrt(4e7/(W*H));if(lim<1){W=Math.floor(W*lim);H=Math.floor(H*lim)}
+var c=document.createElement('canvas');c.width=Math.max(1,W);c.height=Math.max(1,H);var x=c.getContext('2d');if(t!=='png'&&t!=='webp'&&t!=='svg'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(o.s,0,0,c.width,c.height);return c}
+function toBMP(id){var w=id.width,h=id.height,rs=(w*3+3)&~3,sz=54+rs*h,b=new Uint8Array(sz),v=new DataView(b.buffer);
+b[0]=66;b[1]=77;v.setUint32(2,sz,true);v.setUint32(10,54,true);v.setUint32(14,40,true);v.setInt32(18,w,true);v.setInt32(22,h,true);v.setUint16(26,1,true);v.setUint16(28,24,true);v.setUint32(34,rs*h,true);v.setInt32(38,2835,true);v.setInt32(42,2835,true);
+var d=id.data;for(var y=0;y<h;y++){var o=54+(h-1-y)*rs;for(var x=0;x<w;x++){var i=(y*w+x)*4;b[o++]=d[i+2];b[o++]=d[i+1];b[o++]=d[i]}}
+return new Blob([b],{type:'image/bmp'})}
+function toTIFF(id){var w=id.width,h=id.height,n=w*h*3,b=new Uint8Array(140+n),v=new DataView(b.buffer);
+b[0]=73;b[1]=73;v.setUint16(2,42,true);v.setUint32(4,8,true);v.setUint16(8,10,true);
+var e=[[256,4,1,w],[257,4,1,h],[258,3,3,134],[259,3,1,1],[262,3,1,2],[273,4,1,140],[277,3,1,3],[278,4,1,h],[279,4,1,n],[284,3,1,1]];
+e.forEach(function(t,i){var o=10+i*12;v.setUint16(o,t[0],true);v.setUint16(o+2,t[1],true);v.setUint32(o+4,t[2],true);if(t[1]===3&&t[2]===1)v.setUint16(o+8,t[3],true);else v.setUint32(o+8,t[3],true)});
+v.setUint32(130,0,true);v.setUint16(134,8,true);v.setUint16(136,8,true);v.setUint16(138,8,true);
+var d=id.data,o=140;for(var i=0;i<w*h;i++){b[o++]=d[i*4];b[o++]=d[i*4+1];b[o++]=d[i*4+2]}
+return new Blob([b],{type:'image/tiff'})}
+function lzw(px){var out=new Uint8Array(px.length*2+1024),n=0,bits=0,cur=0,cs=9,next=258,dict=new Map(),p=px[0];
+function put(c){cur|=c<<bits;bits+=cs;while(bits>=8){out[n++]=cur&255;cur>>>=8;bits-=8}}
+put(256);
+for(var i=1;i<px.length;i++){var c=px[i],k=(p<<8)|c,g=dict.get(k);
+if(g!==undefined){p=g;continue}
+put(p);if(next>(1<<cs)-1&&cs<12)cs++;
+if(next<4096)dict.set(k,next++);else{put(256);dict.clear();next=258;cs=9}
+p=c}
+put(p);if(next>(1<<cs)-1&&cs<12)cs++;put(257);if(bits>0)out[n++]=cur&255;return out.subarray(0,n)}
+function toGIF(id){var w=id.width,h=id.height,d=id.data,px=new Uint8Array(w*h);
+for(var i=0;i<w*h;i++)px[i]=((d[i*4]>>5)<<5)|((d[i*4+1]>>5)<<2)|(d[i*4+2]>>6);
+var hd=[71,73,70,56,57,97,w&255,w>>8,h&255,h>>8,247,0,0];
+for(var k=0;k<256;k++)hd.push(Math.round(((k>>5)&7)*255/7),Math.round(((k>>2)&7)*255/7),Math.round((k&3)*255/3));
+hd.push(44,0,0,0,0,w&255,w>>8,h&255,h>>8,0,8);
+var z=lzw(px),nb=Math.ceil(z.length/255),r=new Uint8Array(hd.length+z.length+nb+2),o=hd.length;r.set(hd,0);
+for(var j=0;j<z.length;j+=255){var n=Math.min(255,z.length-j);r[o++]=n;r.set(z.subarray(j,j+n),o);o+=n}
+r[o++]=0;r[o++]=59;return new Blob([r],{type:'image/gif'})}
+function toPDF(cvs){var d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=595,H=842,M=24;cvs.forEach(function(c,i){var s=Math.min((W-2*M)/c.width,(H-2*M)/c.height),w=c.width*s,h=c.height*s;if(i)d.addPage();d.addImage(c.toDataURL('image/jpeg',.9),'JPEG',(W-w)/2,(H-h)/2,w,h)});return d.output('blob')}
+function cEnc(cv,t,q){return new Promise(function(ok,no){
+if(t==='bmp'||t==='tiff'||t==='gif'){var id=cv.getContext('2d').getImageData(0,0,cv.width,cv.height);ok(t==='bmp'?toBMP(id):t==='tiff'?toTIFF(id):toGIF(id));return}
+if(t==='svg'){var u=cv.toDataURL('image/png');ok(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+cv.width+'" height="'+cv.height+'" viewBox="0 0 '+cv.width+' '+cv.height+'"><image width="'+cv.width+'" height="'+cv.height+'" xlink:href="'+u+'"/></svg>'],{type:'image/svg+xml'}));return}
+var mt={jpg:'image/jpeg',png:'image/png',webp:'image/webp'}[t];cv.toBlob(function(b){b&&b.type===mt?ok(b):no(new Error('fmt'))},mt,q)})}
+$('cGo').onclick=async function(){$('cE').textContent='';var o=$('cO'),btn=this;if(!cFiles.length){$('cE').textContent='Select at least one image first.';return}
+var t=$('cT').value,q=$('cQ').value/100,res=[],cvs=[];btn.disabled=true;btn.textContent='Converting...';o.innerHTML='';
+try{for(var i=0;i<cFiles.length;i++){var f=cFiles[i];try{var s=await cLoad(f),c=cCanvas(s,t);if(t==='pdf')cvs.push(c);else res.push({n:f.name.replace(/\.[^.]+$/,'')+'.'+t,b:await cEnc(c,t,q),o:f.size})}catch(e){$('cE').textContent+='Could not convert '+f.name+'. '}}
+if(t==='pdf'&&cvs.length)res.push({n:'images.pdf',b:toPDF(cvs),o:cFiles.reduce(function(a,f){return a+f.size},0)})}finally{btn.disabled=false;btn.textContent='Convert images'}
+res.forEach(function(r){var u=URL.createObjectURL(r.b),row=document.createElement('div');row.className='box';row.style.marginTop='8px';
+if(/^(jpg|png|webp|gif|bmp|svg)$/.test(r.n.split('.').pop())){var im=document.createElement('img');im.src=u;im.alt='';im.style.cssText='max-width:100%;max-height:160px;display:block;margin-bottom:6px';row.appendChild(im)}
+var nm=document.createElement('div');nm.textContent=r.n+' ('+(r.b.size/1024).toFixed(0)+' KB, was '+(r.o/1024).toFixed(0)+' KB)';row.appendChild(nm);
+var a=document.createElement('a');a.href=u;a.download=r.n;a.textContent='Download';a.style.cssText='display:inline-block;margin-top:6px;font-weight:600';row.appendChild(a);o.appendChild(row)});
+if(res.length){var m=document.createElement('div');m.className='msg';m.textContent='If the download does not start here, it will work once the site is on its own address.';o.appendChild(m)}o.classList.toggle('hide',!res.length)};
+$('vGo').onclick=async function(){$('vE').textContent='';var f=$('vF').files[0];if(!f){$('vE').textContent='Choose a PDF first.';return}
+try{var L=window.PDFLib,s=await L.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true}),n=s.getPageCount(),ix=[];
+$('vR').value.split(',').forEach(function(p){var a=p.trim().split('-').map(Number);if(!a[0])return;var lo=a[0],hi=a.length>1&&a[1]?a[1]:lo;for(var k=lo;k<=hi&&k<=n;k++)if(k>=1&&ix.indexOf(k-1)<0)ix.push(k-1)});
+if(!ix.length){$('vE').textContent='Enter pages like 1-3,5. This file has '+n+' pages.';return}
+var o=await L.PDFDocument.create(),pg=await o.copyPages(s,ix);pg.forEach(function(p){o.addPage(p)});var by=await o.save();pdfOut(new Blob([by],{type:'application/pdf'}),'pages.pdf','v')}catch(e){$('vE').textContent='This PDF could not be read. It may be locked or damaged.'}};
+function csvParse(t){var r=[],row=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';r.push(row);row=[]}else f+=c}if(f!==''||row.length){row.push(f);r.push(row)}return r}
+$('kJ').onclick=function(){$('kE').textContent='';try{var r=csvParse($('kT').value.trim());if(r.length<2)throw 0;var h=r[0];$('kO').value=JSON.stringify(r.slice(1).map(function(x){var o={};h.forEach(function(k,i){o[k]=x[i]===undefined?'':x[i]});return o}),null,2)}catch(e){$('kE').textContent='Paste CSV with a header row and at least one data row.'}};
+$('kC').onclick=function(){$('kE').textContent='';try{var a=JSON.parse($('kT').value);if(!Array.isArray(a)||!a.length)throw 0;var h=Object.keys(a[0]),q=function(v){v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};$('kO').value=[h.map(q).join(',')].concat(a.map(function(o){return h.map(function(k){return q(o[k])}).join(',')})).join('\n')}catch(e){$('kE').textContent='Paste a JSON list of objects, like [{"name":"Asha"}].'}};
+var U={Length:{mm:.001,cm:.01,m:1,km:1000,inch:.0254,feet:.3048,yard:.9144,mile:1609.344},Weight:{g:.001,kg:1,tonne:1000,pound:.45359237,ounce:.028349523},Area:{'sq ft':.09290304,'sq m':1,acre:4046.8564224,hectare:1e4,'sq km':1e6},Speed:{'km/h':1/3.6,mph:.44704,'m/s':1,knot:.514444},Data:{Byte:1,KB:1024,MB:1048576,GB:1073741824,TB:1099511627776},Temperature:{Celsius:1,Fahrenheit:1,Kelvin:1}};
+function fillU(){var u=Object.keys(U[$('nK').value]),h=u.map(function(k){return '<option>'+k+'</option>'}).join('');$('nF').innerHTML=h;$('nT').innerHTML=h;$('nT').selectedIndex=Math.min(1,u.length-1);calcU()}
+function calcU(){var k=$('nK').value,v=parseFloat($('nV').value),a=$('nF').value,b=$('nT').value;if(isNaN(v)){$('nR').textContent='';return}var r;if(k==='Temperature'){var c=a==='Celsius'?v:a==='Fahrenheit'?(v-32)*5/9:v-273.15;r=b==='Celsius'?c:b==='Fahrenheit'?c*9/5+32:c+273.15}else r=v*U[k][a]/U[k][b];$('nR').textContent=v+' '+a+' = '+(Math.round(r*1e6)/1e6)+' '+b}
+$('nK').onchange=fillU;['nV','nF','nT'].forEach(function(i){$(i).oninput=calcU;$(i).onchange=calcU});
+$('nK').innerHTML=Object.keys(U).map(function(k){return '<option>'+k+'</option>'}).join('');fillU();
+/* Full-stack backend: Supabase Auth + Postgres + Edge Functions */
+var leadPlan='', sb=null, backendReady=false, adminSession=null;
+var CFG=window.APP_CONFIG||{};
+var SB_URL=CFG.SUPABASE_URL||'', SB_KEY=CFG.SUPABASE_ANON_KEY||'';
+if(window.supabase&&SB_URL&&SB_KEY&&!/YOUR_|PASTE_|SUPABASE_URL/.test(SB_URL+SB_KEY)){
+  try{sb=window.supabase.createClient(SB_URL,SB_KEY);backendReady=true}catch(e){console.error('Supabase setup:',e)}
+}
+function backendNotice(t){var m=$('aM');if(m){m.textContent=t;m.className='msg'}}
+function track(k){if(!sb)return;sb.from('events').insert({event_key:String(k).slice(0,80)}).then(function(r){if(r.error)console.warn('Event tracking:',r.error.message)})}
+[].forEach.call(document.querySelectorAll('[data-go]'),function(b){b.onclick=function(){if(b.dataset.fmt){$('cT').value=b.dataset.fmt;cFmt()}show(b.dataset.go)}});
+$('lGo').onclick=async function(){var n=$('lN').value.trim(),e=$('lE').value.trim().toLowerCase(),p=$('lPh').value.replace(/[^\d+]/g,''),m=$('lM');m.className='msg';
+if(!/^\S+@\S+\.\S+$/.test(e)){m.className='err';m.textContent='Enter a valid email.';return}
+if(p.replace(/\D/g,'').length<8){m.className='err';m.textContent='Enter a valid phone number.';return}
+if(!sb){m.className='err';m.textContent='Database is not configured yet. Complete the Supabase setup in README.md.';return}
+var b=$('lGo');b.disabled=true;b.textContent='Saving...';
+try{var res=await sb.from('leads').insert({name:n.slice(0,80),email:e.slice(0,120),phone:p.slice(0,20),plan:leadPlan||'waitlist'});
+if(res.error)throw res.error;m.textContent='Thanks! Your waitlist registration has been saved.';$('lN').value='';$('lE').value='';$('lPh').value='';
+}catch(x){m.className='err';m.textContent=x.message&&/duplicate/i.test(x.message)?'This email is already registered for this plan.':'Could not save your registration. Please try again.';console.error(x)}finally{b.disabled=false;b.textContent='Join waitlist'}};
+function aMsg(t,bad){var m=$('aM');m.textContent=t;m.className=bad?'err':'msg'}
+function adminOnly(){return sb&&adminSession&&adminSession.user}
+async function aDash(){if(!adminOnly())return;$('aForm').classList.add('hide');$('aDash').classList.remove('hide');
+try{
+var results=await Promise.all([sb.from('leads').select('*').order('created_at',{ascending:false}).limit(200),sb.from('events').select('event_key,created_at').order('created_at',{ascending:false}).limit(2000)]);
+if(results[0].error)throw results[0].error;if(results[1].error)throw results[1].error;
+var ls=results[0].data||[],ev=results[1].data||[];$('sL').textContent=ls.length;$('sV').textContent=ev.length;
+var c={};ev.forEach(function(d){var k=d.event_key||'';c[k]=(c[k]||0)+1});var tb=$('tU');tb.innerHTML='';Object.keys(c).sort(function(a,b){return c[b]-c[a]}).forEach(function(k){var r=tb.insertRow();r.insertCell().textContent=k.replace('open:','');r.insertCell().textContent=c[k]});
+var tl=$('tL');tl.innerHTML='';ls.forEach(function(v){var r=tl.insertRow();[v.name,v.email,v.phone,v.plan,v.created_at?new Date(v.created_at).toLocaleString('en-IN'):''].forEach(function(x){r.insertCell().textContent=x||''})});
+$('aN').textContent=(ls.length||ev.length)?'Showing latest saved records.':'No registrations or usage events yet.';
+}catch(e){$('aN').textContent='Could not load dashboard data. Check database policies.';console.error(e)}}
+async function aOpen(){if(!sb){document.body.classList.add('adm');aMsg('Backend not configured. Add your Supabase URL and publishable/anon key in config.js.',1);return}
+document.body.classList.add('adm');$('aForm').classList.remove('hide');$('aDash').classList.add('hide');$('aT').textContent='Administrator sign in';$('aGo').textContent='Sign in';}
+$('aGo').onclick=async function(){if(!sb){aMsg('Configure Supabase in config.js first.',1);return}var e=$('aE').value.trim(),pw=$('aW').value;if(!/^\S+@\S+\.\S+$/.test(e)||pw.length<8){aMsg('Enter a valid email and password of at least 8 characters.',1);return}
+var b=this;b.disabled=true;b.textContent='Checking...';try{var auth=await sb.auth.signInWithPassword({email:e,password:pw});if(auth.error)throw auth.error;
+var check=await sb.from('app_admins').select('user_id').eq('user_id',auth.data.user.id).maybeSingle();if(check.error)throw check.error;if(!check.data){await sb.auth.signOut();throw new Error('This account is not approved as an administrator.')}
+adminSession=auth.data.session;$('aW').value='';$('aT').textContent='Admin dashboard';await aDash();
+}catch(x){aMsg(x.message||'Sign-in failed.',1)}finally{b.disabled=false;b.textContent='Sign in'}};
+$('aX').onclick=async function(){if(sb)await sb.auth.signOut();adminSession=null;$('aForm').classList.remove('hide');$('aDash').classList.add('hide');location.hash='';document.body.classList.remove('adm')};
+async function aBoot(){if(location.hash!=='#admin'){document.body.classList.remove('adm');return}await aOpen()}
+window.addEventListener('hashchange',aBoot);aBoot();
+/* Scan and PPT */
+function unesc(s){return s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')}
+async function unzip(buf){var u=new Uint8Array(buf),v=new DataView(buf),n=u.length,e=-1;
+for(var i=n-22;i>=Math.max(0,n-65557);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break}}
+if(e<0)throw new Error('zip');
+var cnt=v.getUint16(e+10,true),off=v.getUint32(e+16,true),files=Object.create(null),td=new TextDecoder();
+for(var k=0;k<cnt;k++){if(v.getUint32(off,true)!==0x02014b50)throw new Error('zip');
+var meth=v.getUint16(off+10,true),csz=v.getUint32(off+20,true),nl=v.getUint16(off+28,true),el=v.getUint16(off+30,true),cl=v.getUint16(off+32,true),lo=v.getUint32(off+42,true),name=td.decode(u.subarray(off+46,off+46+nl));
+files[name]={m:meth,c:csz,o:lo};off+=46+nl+el+cl}
+return{files:files,read:async function(name){var f=files[name];if(!f)return null;var ds=f.o+30+v.getUint16(f.o+26,true)+v.getUint16(f.o+28,true),d=u.subarray(ds,ds+f.c);
+if(f.m===0)return d;var s=new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(s).arrayBuffer())}}}
+async function pptxRead(file){var z=await unzip(await file.arrayBuffer()),td=new TextDecoder(),slides=[];
+var names=Object.keys(z.files).filter(function(n){return /^ppt\/slides\/slide\d+\.xml$/.test(n)}).sort(function(a,b){return parseInt(a.match(/\d+/g).pop())-parseInt(b.match(/\d+/g).pop())});
+for(var i=0;i<names.length;i++){var xml=td.decode(await z.read(names[i])),txt=[],m,re=/<a:p[ >][\s\S]*?<\/a:p>/g;
+while((m=re.exec(xml))){var t=(m[0].match(/<a:t(?: [^>]*)?>[^<]*<\/a:t>/g)||[]).map(function(x){return x.replace(/<[^>]*>/g,'')}).join('');if(t.trim())txt.push(unesc(t))}
+var relx=await z.read(names[i].replace('ppt/slides/','ppt/slides/_rels/')+'.rels'),imgs=[];
+if(relx){var rs=td.decode(relx),map={},r2=/<Relationship [^>]*>/g,q;
+while((q=r2.exec(rs))){var id=(q[0].match(/Id="([^"]+)"/)||[])[1],tg=(q[0].match(/Target="([^"]+)"/)||[])[1];if(id&&tg&&/media\//.test(tg))map[id]='ppt/media/'+tg.split('media/').pop()}
+var e2=/r:embed="([^"]+)"/g,w;while((w=e2.exec(xml))){if(map[w[1]])imgs.push(map[w[1]])}}
+slides.push({t:txt,i:imgs})}
+return{z:z,slides:slides}}
+function showRes(o,res){o.innerHTML='';res.forEach(function(r){var u=URL.createObjectURL(r.b),row=document.createElement('div');row.className='box';row.style.marginTop='8px';
+if(/\.(jpg|jpeg|png|webp|gif|bmp|svg)$/i.test(r.n)){var im=document.createElement('img');im.src=u;im.alt='';im.style.cssText='max-width:100%;max-height:160px;display:block;margin-bottom:6px';row.appendChild(im)}
+var nm=document.createElement('div');nm.textContent=r.n+' ('+(r.b.size/1024).toFixed(0)+' KB)';row.appendChild(nm);
+var a=document.createElement('a');a.href=u;a.download=r.n;a.textContent='Download';a.style.cssText='display:inline-block;margin-top:6px;font-weight:600';row.appendChild(a);o.appendChild(row)});
+if(res.length){var m=document.createElement('div');m.className='msg';m.textContent='If the download does not start here, it will work once the site is on its own address.';o.appendChild(m)}o.classList.toggle('hide',!res.length)}
+async function makePPTX(items){await loadLib('https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js');var P=new window.PptxGenJS();P.layout='LAYOUT_16x9';
+items.forEach(function(it){var s=P.addSlide();if(it.img){var W=10,H=5.625,r=Math.min(W/it.w,H/it.h),w=it.w*r,h=it.h*r;s.addImage({data:it.img,x:(W-w)/2,y:(H-h)/2,w:w,h:h})}
+else{s.addText(it.title||'',{x:.5,y:.3,w:9,h:.9,fontSize:30,bold:true});if(it.body&&it.body.length)s.addText(it.body.map(function(t){return{text:t,options:{bullet:true,breakLine:true}}}),{x:.5,y:1.3,w:9,h:3.9,fontSize:20,valign:'top'})}});
+return await P.write({outputType:'blob'})}
+async function pptToPDF(P){var d=new window.jspdf.jsPDF({unit:'pt',format:'a4'});
+for(var i=0;i<P.slides.length;i++){var s=P.slides[i],y=56;if(i)d.addPage();d.setFontSize(10);d.text('Slide '+(i+1),48,y);y+=22;d.setFontSize(12);
+s.t.forEach(function(t){d.splitTextToSize(t,500).forEach(function(l){if(y>800){d.addPage();y=56}d.text(l,48,y);y+=16})});
+for(var j=0;j<Math.min(3,s.i.length);j++){try{var ex=s.i[j].split('.').pop().toLowerCase();if(!/^(png|jpe?g|gif|bmp|webp)$/.test(ex))continue;
+var im=await readImg(new Blob([await P.z.read(s.i[j])])),k=Math.min(500/im.naturalWidth,260/im.naturalHeight,1),w=im.naturalWidth*k,h=im.naturalHeight*k,c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
+if(y+h>810){d.addPage();y=56}d.addImage(c.toDataURL('image/jpeg',.85),'JPEG',48,y,w,h);y+=h+10}catch(e){}}}
+return d.output('blob')}
+$('ptGo').onclick=async function(){$('ptE').textContent='';var f=$('ptF').files[0];if(!f){$('ptE').textContent='Choose a .pptx file first.';return}
+if(!/\.pptx$/i.test(f.name)){$('ptE').textContent='Only .pptx files work. For an old .ppt, open it in PowerPoint and Save As .pptx.';return}
+try{var P=await pptxRead(f),t=$('ptT').value,base=f.name.replace(/\.pptx$/i,''),res=[];if(!P.slides.length)throw 0;
+if(t==='txt')res.push({n:base+'.txt',b:new Blob([P.slides.map(function(s,i){return 'Slide '+(i+1)+'\n'+s.t.join('\n')}).join('\n\n')],{type:'text/plain'})});
+else if(t==='pdf')res.push({n:base+'.pdf',b:await pptToPDF(P)});
+else{var ks=Object.keys(P.z.files).filter(function(n){return /^ppt\/media\//.test(n)});for(var i=0;i<ks.length;i++){var by=await P.z.read(ks[i]),en=ks[i].split('/').pop(),ex=en.split('.').pop().toLowerCase();res.push({n:en,b:new Blob([by],{type:'image/'+(ex==='jpg'?'jpeg':ex)})})}if(!res.length){$('ptE').textContent='No pictures found in this file.';return}}
+showRes($('ptO'),res)}catch(e){$('ptE').textContent='This file could not be read. It may be damaged or not a .pptx.'}};
+$('ppGo').onclick=async function(){$('ppE').textContent='';var fs=[].slice.call($('ppF').files),tx=$('ppT').value.trim();if(!fs.length&&!tx){$('ppE').textContent='Add images or text first.';return}
+try{var it=[];for(var i=0;i<fs.length;i++){var o=await cLoad(fs[i]),k=Math.min(1,1600/Math.max(o.w,o.h)),c=document.createElement('canvas');c.width=Math.round(o.w*k);c.height=Math.round(o.h*k);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(o.s,0,0,c.width,c.height);it.push({img:c.toDataURL('image/jpeg',.85),w:c.width,h:c.height})}
+if(tx)tx.split(/\n\s*\n/).forEach(function(b){var l=b.split('\n').map(function(s){return s.trim()}).filter(Boolean);if(l.length)it.push({title:l[0],body:l.slice(1)})});
+showRes($('ppO'),[{n:'slides.pptx',b:await makePPTX(it)}])}catch(e){$('ppE').textContent='Could not create the PPT. Check your connection and try again.'}};
+var sc=[];
+function scRender(p,f){var r=p.r%360,sw=r===90||r===270,W=p.c.width,H=p.c.height,c=document.createElement('canvas');c.width=sw?H:W;c.height=sw?W:H;var x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(r*Math.PI/180);x.drawImage(p.c,-W/2,-H/2);
+if(f!=='o'){var id=x.getImageData(0,0,c.width,c.height),d=id.data,n=d.length,i,k;
+if(f==='e'){for(i=0;i<n;i+=4)for(k=0;k<3;k++){var v=(d[i+k]-128)*1.35+140;d[i+k]=v<0?0:v>255?255:v}}
+else{var hist=new Array(256).fill(0);for(i=0;i<n;i+=4){var g=((d[i]*299+d[i+1]*587+d[i+2]*114)/1000)|0;d[i]=d[i+1]=d[i+2]=g;hist[g]++}
+if(f==='b'){var tot=n/4,sum=0,sB=0,wB=0,mx=0,th=128;for(k=0;k<256;k++)sum+=k*hist[k];
+for(k=0;k<256;k++){wB+=hist[k];if(!wB)continue;var wF=tot-wB;if(!wF)break;sB+=k*hist[k];var mB=sB/wB,mF=(sum-sB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>mx){mx=bt;th=k}}
+for(i=0;i<n;i+=4){var v2=d[i]>th?255:0;d[i]=d[i+1]=d[i+2]=v2}}}
+x.putImageData(id,0,0)}
+return c}
+function scDraw(){var g=$('snP');g.innerHTML='';sc.forEach(function(p,i){var d=document.createElement('div');d.className='box';d.style.textAlign='center';
+var im=document.createElement('img');im.alt='Page '+(i+1);im.style.cssText='max-width:100%;max-height:150px';im.src=scRender({c:p.t,r:p.r},$('snF').value).toDataURL('image/jpeg',.6);d.appendChild(im);
+var m=document.createElement('div');m.textContent='Page '+(i+1);d.appendChild(m);
+var a=document.createElement('button');a.className='sec';a.textContent='Rotate';a.onclick=function(){p.r=(p.r+90)%360;scDraw()};
+var b=document.createElement('button');b.className='sec';b.textContent='Remove';b.onclick=function(){sc.splice(sc.indexOf(p),1);scDraw()};
+d.appendChild(a);d.appendChild(b);g.appendChild(d)});$('snN').textContent=sc.length?sc.length+(sc.length>1?' pages':' page')+' ready':'No pages yet'}
+async function scAdd(fs){$('snE').textContent='';for(var i=0;i<fs.length;i++){try{var o=await cLoad(fs[i]),k=Math.min(1,2200/Math.max(o.w,o.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(o.w*k));c.height=Math.max(1,Math.round(o.h*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(o.s,0,0,c.width,c.height);
+var tk=Math.min(1,300/Math.max(c.width,c.height)),t=document.createElement('canvas');t.width=Math.max(1,Math.round(c.width*tk));t.height=Math.max(1,Math.round(c.height*tk));t.getContext('2d').drawImage(c,0,0,t.width,t.height);sc.push({c:c,t:t,r:0})}catch(e){$('snE').textContent+='Could not open '+fs[i].name+'. '}}scDraw()}
+$('snC').onchange=function(){var f=[].slice.call(this.files);this.value='';scAdd(f)};
+$('snG').onchange=function(){var f=[].slice.call(this.files);this.value='';scAdd(f)};
+$('snF').onchange=scDraw;scDraw();
+$('snGo').onclick=async function(){$('snE').textContent='';if(!sc.length){$('snE').textContent='Scan or add a page first.';return}
+var t=$('snT').value,f=$('snF').value;try{var cvs=sc.map(function(p){return scRender(p,f)}),res=[];
+if(t==='pdf')res.push({n:'scan.pdf',b:toPDF(cvs)});
+else if(t==='pptx')res.push({n:'scan.pptx',b:await makePPTX(cvs.map(function(c){return{img:c.toDataURL('image/jpeg',.9),w:c.width,h:c.height}}))});
+else for(var i=0;i<cvs.length;i++)res.push({n:'scan-'+(i+1)+'.'+t,b:await cEnc(cvs[i],t,.9)});
+showRes($('snO'),res)}catch(e){$('snE').textContent='Could not save the scan. Try fewer pages or check your connection.'}};
+[['snGo','scan',function(){return sc.length?1:0}],['ppGo','ppt',function(){return ($('ppF').files.length||$('ppT').value.trim())?1:0}],['ptGo','pptx2',function(){return $('ptF').files.length?1:0}]].forEach(function(a){var b=$(a[0]),h=b.onclick;b.onclick=function(e){if(!gate(a[1],a[2]()))return;return h.call(this,e)}});
+/* Word converter */
+var wFiles=[];
+var XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+function xmlTxt(s){return esc(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')}
+function docxFiles(paras,imgs){
+var NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+var body='',rels='',f={};
+f['[Content_Types].xml']=XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+f['_rels/.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+paras.forEach(function(p){body+='<w:p><w:r><w:t xml:space="preserve">'+xmlTxt(p)+'</w:t></w:r></w:p>'});
+imgs.forEach(function(im,i){var k=i+1,s=Math.min(5486400/im.w,7772400/im.h),cx=Math.round(im.w*s),cy=Math.round(im.h*s);
+rels+='<Relationship Id="rId'+k+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image'+k+'.jpeg"/>';
+f['word/media/image'+k+'.jpeg']=im.bytes;
+body+='<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+k+'" name="Picture '+k+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+k+'" name="image'+k+'.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId'+k+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+if(i<imgs.length-1)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'});
+f['word/_rels/document.xml.rels']=XH+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'</Relationships>';
+f['word/document.xml']=XH+'<w:document '+NS+'><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+return f}
+var crcT=null;
+function crc32(u){if(!crcT){crcT=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0}}var c2=0xFFFFFFFF;for(var i=0;i<u.length;i++)c2=crcT[(c2^u[i])&255]^(c2>>>8);return (c2^0xFFFFFFFF)>>>0}
+function zipStore(files){var te=new TextEncoder(),ents=[],parts=[],off=0;
+Object.keys(files).forEach(function(name){var d=typeof files[name]==='string'?te.encode(files[name]):files[name],nb=te.encode(name),crc=crc32(d),h=new DataView(new ArrayBuffer(30));
+h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+parts.push(new Uint8Array(h.buffer),nb,d);ents.push({nb:nb,crc:crc,len:d.length,off:off});off+=30+nb.length+d.length});
+var cs=off;ents.forEach(function(e){var h=new DataView(new ArrayBuffer(46));h.setUint32(0,0x02014b50,true);h.setUint16(4,20,true);h.setUint16(6,20,true);h.setUint16(8,0x0800,true);h.setUint16(10,0,true);h.setUint16(12,0,true);h.setUint16(14,0x21,true);h.setUint32(16,e.crc,true);h.setUint32(20,e.len,true);h.setUint32(24,e.len,true);h.setUint16(28,e.nb.length,true);h.setUint32(42,e.off,true);parts.push(new Uint8Array(h.buffer),e.nb);off+=46+e.nb.length});
+var en=new DataView(new ArrayBuffer(22));en.setUint32(0,0x06054b50,true);en.setUint16(8,ents.length,true);en.setUint16(10,ents.length,true);en.setUint32(12,off-cs,true);en.setUint32(16,cs,true);parts.push(new Uint8Array(en.buffer));
+return new Blob(parts,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+function b64b(c){var s=atob(c.toDataURL('image/jpeg',.9).split(',')[1]),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function makeDocx(paras,cvs){return zipStore(docxFiles(paras,cvs.map(function(c){return{w:c.width,h:c.height,bytes:b64b(c)}})))}
+function textPdf(paras){var d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),y=56;d.setFontSize(12);paras.forEach(function(p){(p===''?['']:d.splitTextToSize(p,500)).forEach(function(l){if(y>790){d.addPage();y=56}d.text(l,48,y);y+=17})});return d.output('blob')}
+function wBlocks(paras){var bl=[],cur=[],it=[];paras.forEach(function(p){if(p.trim()===''){if(cur.length){bl.push(cur);cur=[]}}else cur.push(p)});if(cur.length)bl.push(cur);bl.forEach(function(l){for(var i=0;i<l.length;i+=7)it.push({title:l[i],body:l.slice(i+1,i+7)})});return it}
+async function wLoad(f){var n=f.name.toLowerCase(),r={name:f.name.replace(/\.[^.]+$/,''),paras:[],pics:[],cv:null},td=new TextDecoder();
+if(/\.docx$/.test(n)){var z=await unzip(await f.arrayBuffer()),xb=await z.read('word/document.xml');if(!xb)throw new Error('x');
+var d=new DOMParser().parseFromString(td.decode(xb),'application/xml');
+[].forEach.call(d.getElementsByTagName('w:p'),function(p){var s='';[].forEach.call(p.getElementsByTagName('*'),function(e){var t=e.nodeName;if(t==='w:t')s+=e.textContent;else if(t==='w:tab')s+='\t';else if(t==='w:br')s+='\n'});s.split('\n').forEach(function(l){r.paras.push(l)})});
+var ks=Object.keys(z.files).filter(function(k){return /^word\/media\/[^/]+\.(png|jpe?g|gif|bmp|webp|svg|tiff?)$/i.test(k)});
+for(var i=0;i<ks.length;i++){var en=ks[i].split('/').pop(),ex=en.split('.').pop().toLowerCase();r.pics.push({n:en,b:new Blob([await z.read(ks[i])],{type:'image/'+(ex==='jpg'?'jpeg':ex==='svg'?'svg+xml':ex)})})}return r}
+if(/\.pptx$/.test(n)){var P=await pptxRead(f);P.slides.forEach(function(s,i){r.paras.push('Slide '+(i+1));s.t.forEach(function(t){r.paras.push(t)});r.paras.push('')});
+var k2=Object.keys(P.z.files).filter(function(k){return /^ppt\/media\//.test(k)});for(var j=0;j<k2.length;j++){var e2=k2[j].split('/').pop(),x2=e2.split('.').pop().toLowerCase();r.pics.push({n:e2,b:new Blob([await P.z.read(k2[j])],{type:'image/'+(x2==='jpg'?'jpeg':x2)})})}return r}
+if(/\.(txt|md|html?)$/.test(n)){var t2=await f.text();if(/\.html?$/.test(n)){var hd=new DOMParser().parseFromString(t2,'text/html');[].forEach.call(hd.querySelectorAll('script,style'),function(e){e.remove()});[].forEach.call(hd.querySelectorAll('br'),function(e){e.replaceWith('\n')});[].forEach.call(hd.querySelectorAll('p,div,h1,h2,h3,h4,h5,h6,li,tr'),function(e){e.append('\n')});t2=hd.body?hd.body.textContent:''}r.paras=t2.split(/\r?\n/);return r}
+var o=await cLoad(f),k=Math.min(1,2400/Math.max(o.w,o.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(o.w*k));c.height=Math.max(1,Math.round(o.h*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(o.s,0,0,c.width,c.height);r.cv=c;return r}
+function wSet(fs){wFiles=[].slice.call(fs);$('wN').textContent=wFiles.length?wFiles.length+' selected: '+wFiles.map(function(f){return f.name}).join(', '):'or drag and drop here'}
+$('wF').onchange=function(){wSet(this.files)};
+var wz=$('wDrop');['dragover','dragenter'].forEach(function(ev){wz.addEventListener(ev,function(e){e.preventDefault();wz.style.borderColor='var(--accent)'})});
+['dragleave','drop'].forEach(function(ev){wz.addEventListener(ev,function(e){e.preventDefault();wz.style.borderColor=''})});
+wz.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files.length)wSet(e.dataTransfer.files)});
+$('wGo').onclick=async function(){$('wE').textContent='';if(!wFiles.length){$('wE').textContent='Select at least one file first.';return}
+var t=$('wT').value,res=[],all=[],btn=this;btn.disabled=true;btn.textContent='Converting...';
+try{for(var i=0;i<wFiles.length;i++){try{all.push(await wLoad(wFiles[i]))}catch(e){$('wE').textContent+='Could not read '+wFiles[i].name+'. '}}
+if(t==='pics'){all.forEach(function(r){r.pics.forEach(function(p){res.push({n:r.name+'-'+p.n,b:p.b})})});if(!res.length&&all.length)$('wE').textContent+='No pictures were found inside these files.'}
+else{var docs=all.filter(function(r){return !r.cv}),imgs=all.filter(function(r){return r.cv}).map(function(r){return r.cv});
+for(var k=0;k<docs.length;k++){var r=docs[k],b;
+if(t==='txt')b=new Blob([r.paras.join('\n')],{type:'text/plain;charset=utf-8'});
+else if(t==='html')b=new Blob(['<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0D0D0D"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>'+esc(r.name)+'</title></head><body>'+r.paras.map(function(p){return '<p>'+esc(p)+'</p>'}).join('')+'</body></html>'],{type:'text/html'});
+else if(t==='pdf')b=textPdf(r.paras);else if(t==='docx')b=makeDocx(r.paras,[]);
+else{var it=wBlocks(r.paras);if(!it.length)throw new Error('empty');b=await makePPTX(it)}
+res.push({n:r.name+'.'+t,b:b})}
+if(imgs.length){if(t==='pdf')res.push({n:'images.pdf',b:toPDF(imgs)});else if(t==='docx')res.push({n:'images.docx',b:makeDocx([],imgs)});else if(t==='pptx')res.push({n:'images.pptx',b:await makePPTX(imgs.map(function(c){return{img:c.toDataURL('image/jpeg',.85),w:c.width,h:c.height}}))});else $('wE').textContent+='Images cannot become text or HTML here because there is no OCR.'}}}
+catch(e){$('wE').textContent+='Could not convert. For PowerPoint output, check your connection and try again.'}finally{btn.disabled=false;btn.textContent='Convert'}
+showRes($('wO'),res)};
+/* Daily action quota: enforced by Supabase Edge Function when configured */
+var FREE=5, quotaLeft=FREE, quotaDate='';
+function dayKey(){var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),o={};parts.forEach(function(p){o[p.type]=p.value});return o.year+'-'+o.month+'-'+o.day}
+function used(){try{var s=JSON.parse(localStorage.getItem('ft_use')||'{}');return s.d===dayKey()?(s.n||0):0}catch(e){return 0}}
+function addUse(k){try{localStorage.setItem('ft_use',JSON.stringify({d:dayKey(),n:used()+k}))}catch(e){}}
+function meter(){var n=quotaDate===dayKey()?quotaLeft:Math.max(0,FREE-used());$('meter').textContent='Free plan: '+n+' of '+FREE+' file actions left today.'}
+async function gate(tool,n){if(!n)return true;if(n>FREE){$('plM').textContent='The free plan handles up to '+FREE+' files at a time. Please select fewer files.';show('pl');return false}if(sb){try{var r=await sb.functions.invoke('consume-action',{body:{count:n}});if(r.error)throw r.error;var d=r.data||{};if(!d.allowed){quotaLeft=d.remaining||0;quotaDate=dayKey();meter();$('plM').textContent='You have reached your free daily limit of '+FREE+' file actions. Come back tomorrow.';show('pl');return false}quotaLeft=d.remaining;quotaDate=dayKey();meter();track('use:'+tool);return true}catch(e){console.error('Quota service:',e);$('plM').textContent='The secure usage service is temporarily unavailable. Please try again in a moment.';show('pl');return false}}
+var left=FREE-used();if(left<=0||n>left){$('plM').textContent='You have reached the free limit of '+FREE+' file actions today. Upgrade for no daily limit, or come back tomorrow.';show('pl');return false}addUse(n);quotaLeft=FREE-used();quotaDate=dayKey();meter();return true}
+var gates={wGo:['word',function(){return wFiles.length}],cGo:['conv',function(){return cFiles.length}],mGo:['img',function(){return $('mF').files.length}],pGo:['img2pdf',function(){return $('pF').files.length}],xGo:['txt2pdf',function(){return $('xT').value.trim()?1:0}],gGo:['merge',function(){return $('gF').files.length>1?1:0}],vGo:['split',function(){return $('vF').files.length}],iGo:['inv',function(){return $('iL').value.trim()?1:0}],snGo:['scan',function(){return sc.length}],ppGo:['ppt',function(){return $('ppF').files.length||($('ppT').value.trim()?1:0)}],ptGo:['pptx2',function(){return $('ptF').files.length}]};
+Object.keys(gates).forEach(function(id){var b=$(id),h=b.onclick,g=gates[id];b.onclick=async function(e){if(!await gate(g[0],g[1]()))return;return h.call(this,e)}});
+meter();
+/* Install */
+var dp=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;$('inst').style.display='block'});
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;
+if(ios)$('inst').style.display='block';
+$('inst').onclick=function(){if(dp){dp.prompt();dp=null;$('inst').style.display='none'}else{$('inst').textContent='Tap Share, then Add to Home Screen'}};
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
